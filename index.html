@@ -7,20 +7,13 @@
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
 
-    <!-- Основной favicon -->
     <link rel="icon" type="image/png" href="img/emblema.png">
-
-    <!-- Для Apple устройств -->
     <link rel="apple-touch-icon" href="img/emblema.png">
-
-    <!-- Для современных браузеров -->
     <link rel="icon" type="image/svg+xml" href="img/emblema.png">
-
 </head>
 <body>
 
     <div class="app-wrapper">
-        <!-- Боковая панель -->
         <aside class="sidebar">
             <div class="sidebar-logo">
                 <img src="img/emblema.png" alt="Эмблема проекта Не грузи енота" class="raccoon-emoji-img">
@@ -31,7 +24,6 @@
                 <a href="#" class="nav-link" data-page="teams">👥 Команды</a>
                 <a href="#" class="nav-link" data-page="leaderboard">🏆 Таблица продвижения</a>
 
-                    <!-- НОВЫЙ РАЗДЕЛ: ССЫЛКИ НА ЭТАПЫ -->
                 <div class="nav-divider">🎯 ЭТАПЫ ПРОЕКТА</div>
                 <a href="stage0/index.html" class="nav-link external" target="_blank">🧹 Этап 0: Очистить данные</a>
                 <a href="stage1/index.html" class="nav-link external" target="_blank">🗄️ Этап 1: Создать таблицу</a>
@@ -46,9 +38,7 @@
             </div>
         </aside>
 
-        <!-- Основной контент -->
         <main class="main-content">
-            <!-- Главная -->
             <div id="page-main" class="page active">
                 <section class="hero-simple">
                     <div class="hero-left">
@@ -66,7 +56,6 @@
                         <a href="#" class="btn-start" data-page="game">🚀 Начать →</a>
                     </div>
 
-                    <!-- Интерактивные материалы на главной -->
                     <div class="featured-materials">
                         <div class="featured-card" onclick="window.open('https://maksim178-zab.github.io/enot_project/presentation/pres_index.html', '_blank')">
                             <div class="featured-icon">📊</div>
@@ -80,7 +69,6 @@
                 </section>
             </div>
 
-            <!-- Квест-карта (игровые этапы) -->
             <div id="page-game" class="page">
                 <div class="game-header">
                     <h2>🗺️ Квест-карта «Не грузи енота»</h2>
@@ -89,7 +77,6 @@
                     </div>
                 </div>
 
-                <!-- Карта-путь (горизонтальный прогресс) -->
                 <div class="quest-map">
                     <div class="map-line"></div>
                     <div class="map-node" data-stage="prep">
@@ -121,7 +108,6 @@
                     </div>
                 </div>
 
-                <!-- Текущий активный этап -->
                 <div class="active-stage-panel" id="activeStagePanel">
                     <div class="stage-header">
                         <h3 id="activeStageTitle">📋 Подготовительный этап</h3>
@@ -129,16 +115,13 @@
                     </div>
                     <div class="stage-description" id="activeStageDesc">Сформировать команду, выбрать тему, собрать данные.</div>
 
-                    <div class="task-checklist" id="taskChecklist">
-                        <!-- Чек-лист заданий будет подставляться из JS -->
-                    </div>
+                    <div class="task-checklist" id="taskChecklist"></div>
 
                     <button class="btn-complete-stage" id="completeStageBtn">✅ Завершить этап и получить бананы</button>
                     <div class="stage-message" id="stageMessage"></div>
                 </div>
             </div>
 
-            <!-- Команды (для выбора текущей команды) -->
             <div id="page-teams" class="page">
                 <div class="teams-header">
                     <h2>👥 Команды проекта</h2>
@@ -153,7 +136,6 @@
                 </div>
             </div>
 
-            <!-- Таблица продвижения (лидерборд) -->
             <div id="page-leaderboard" class="page">
                 <h2>🏆 Таблица продвижения команд</h2>
                 <div class="leaderboard-intro">
@@ -163,7 +145,7 @@
                 <div class="leaderboard-table-wrapper">
                     <table class="leaderboard-table" id="leaderboardTable">
                         <thead>
-                            <tr><th>Место</th><th>Команда</th><th>Тема</th><th>🍌 Бананы</th><th>Этап</th><th>Бейдж</th></tr>
+                            <tr><th>Место</th><th>Команда</th><th>Участники</th><th>🍌 Бананы</th><th>Этап</th><th>Бейдж</th></tr>
                         </thead>
                         <tbody id="leaderboardBody">
                             <tr><td colspan="6">Загрузка...</td></tr>
@@ -175,7 +157,6 @@
                 </div>
             </div>
 
-            <!-- FAQ -->
             <div id="page-faq" class="page">
                 <h2>❓ Часто задаваемые вопросы</h2>
                 <div class="faq-list">
@@ -186,7 +167,6 @@
                 </div>
             </div>
 
-            <!-- Материалы для квеста -->
             <div id="page-docs" class="page">
                 <h2>📘 Материалы для проекта</h2>
                 <div class="content-card">
@@ -206,7 +186,6 @@
         </main>
     </div>
 
-    <!-- Модальное окно для выбора команды -->
     <div id="teamSelectModal" class="modal">
         <div class="modal-content">
             <span class="close">&times;</span>

@@ -3,14 +3,12 @@
 // =====================================================
 const API_URL = 'https://script.google.com/macros/s/AKfycbyVaE_qsD6ssct4egYpEojfsbJU9voiyRYMWnDw9W11Ap8U0pHkwWyGbhpQEIs1mOY-eQ/exec';
 
-// Глобальные переменные
 let teamsList = [];
 let currentTeamId = null;
 let currentTeamName = null;
 let saveTimeout = null;
 let currentActiveStage = null;
 
-// Данные этапов
 const stagesData = {
     prep: {
         name: 'Очистим шёрстку', icon: '🧹', bananas: 100,
@@ -42,7 +40,20 @@ let teamProgress = {};
 // =====================================================
 function escapeHtml(str) {
     if (!str) return '';
-    return String(str).replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;');
+    return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[m]));
+}
+
+function normalizePassword(value) {
+    return String(value ?? '')
+        .trim()
+        .replace(/^["'«»]+|["'«»]+$/g, '')
+        .trim();
 }
 
 function showLoading(show, message = '🦝 Сохраняем прогресс...') {
@@ -56,13 +67,15 @@ function showLoading(show, message = '🦝 Сохраняем прогресс..
 }
 
 // =====================================================
-// ЗАГРУЗКА КОМАНД (ИСПРАВЛЕНО - links как строка)
+// ЗАГРУЗКА КОМАНД
 // =====================================================
 async function loadTeamsFromSheets() {
     const container = document.getElementById('teams-container');
     if (container) container.innerHTML = '<div class="loading">🦝 Загрузка команд...</div>';
     try {
-        const response = await fetch(`${API_URL}?action=getTeams`);
+        const response = await fetch(`${API_URL}?action=getTeams&t=${Date.now()}`, {
+            cache: 'no-store'
+        });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const result = await response.json();
 
@@ -85,14 +98,19 @@ async function loadTeamsFromSheets() {
                     }
                 }
 
+                const rawId = team.id;
+                const id = (rawId !== undefined && rawId !== null && rawId !== '')
+                    ? Number(rawId)
+                    : index + 1;
+
                 return {
-                    id: team.id || index + 1,
-                    name: team.name || '',
-                    members: team.members || '',
-                    achievements: team.achievements || '',
-                    password: String(team.password ?? '').trim().replace(/^["'«»]+|["'«»]+$/g, ''),
+                    id: id,
+                    name: String(team.name || '').trim(),
+                    members: String(team.members || ''),
+                    achievements: String(team.achievements || ''),
+                    password: normalizePassword(team.password),
                     links: links,
-                    status: team.status || 'active'
+                    status: String(team.status || 'active')
                 };
             }).filter(team => team.name);
 
@@ -100,7 +118,6 @@ async function loadTeamsFromSheets() {
             renderTeams();
             updateTeamSelectDropdown();
 
-            // Загружаем прогресс для всех команд (для таблицы лидеров)
             await loadAllTeamsProgress();
 
         } else {
@@ -128,16 +145,21 @@ function renderTeams() {
             openTeamSelectModal(team.id);
         };
 
-        // Формируем HTML для ссылки (простая строка URL)
         let linkHtml = '';
         if (team.links && team.links.trim() && team.links !== '#') {
             linkHtml = `
                 <div class="team-link" onclick="event.stopPropagation()">
                     🔗 <a href="${escapeHtml(team.links)}" target="_blank" rel="noopener noreferrer">Сайт проекта</a>
+                    <button class="btn-edit-link" onclick="event.stopPropagation(); editTeamLinks(${team.id})" title="Изменить ссылку">✏️</button>
                 </div>
             `;
-        } else if (team.links === '#') {
-            linkHtml = `<div class="team-link" style="color: #888;">🔗 Ссылка пока не добавлена</div>`;
+        } else {
+            linkHtml = `
+                <div class="team-link" style="color: #888;" onclick="event.stopPropagation()">
+                    🔗 Ссылка пока не добавлена
+                    <button class="btn-edit-link" onclick="event.stopPropagation(); editTeamLinks(${team.id})" title="Добавить ссылку">✏️</button>
+                </div>
+            `;
         }
 
         card.innerHTML = `
@@ -171,7 +193,9 @@ function updateTeamSelectDropdown() {
 // =====================================================
 async function loadProgressFromSheets(teamId) {
     try {
-        const response = await fetch(`${API_URL}?action=getProgress&teamId=${teamId}`);
+        const response = await fetch(`${API_URL}?action=getProgress&teamId=${teamId}&t=${Date.now()}`, {
+            cache: 'no-store'
+        });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const result = await response.json();
 
@@ -181,7 +205,7 @@ async function loadProgressFromSheets(teamId) {
             let stageTasks = result.data.stageTasks || {};
 
             for (const stageId of stageOrder) {
-                if (!stageTasks[stageId]) {
+                if (!Array.isArray(stageTasks[stageId])) {
                     stageTasks[stageId] = stagesData[stageId].tasks.map(() => false);
                 }
             }
@@ -219,7 +243,6 @@ async function loadProgressFromSheets(teamId) {
     }
 }
 
-// Загрузка прогресса для всех команд (для таблицы лидеров)
 async function loadAllTeamsProgress() {
     for (const team of teamsList) {
         if (!teamProgress[team.id]) {
@@ -242,8 +265,8 @@ async function saveProgressToSheets(teamId, progressData) {
             stageTasks: JSON.stringify(progressData.stageTasks)
         });
 
-        const url = `${API_URL}?${params.toString()}`;
-        const response = await fetch(url);
+        const url = `${API_URL}?${params.toString()}&t=${Date.now()}`;
+        const response = await fetch(url, { cache: 'no-store' });
 
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const result = await response.json();
@@ -278,13 +301,8 @@ async function selectTeamWithPassword(teamId, password) {
         return false;
     }
 
-    // Нормализуем оба значения
-    let stored = String(team.password ?? '').trim();
-    let entered = String(password ?? '').trim();
-
-    // Убираем обрамляющие кавычки, если они есть
-    stored = stored.replace(/^["'«»]+|["'«»]+$/g, '').trim();
-    entered = entered.replace(/^["'«»]+|["'«»]+$/g, '').trim();
+    const stored = normalizePassword(team.password);
+    const entered = normalizePassword(password);
 
     console.log('Проверка пароля:', { stored, entered, storedType: typeof team.password });
 
@@ -322,7 +340,12 @@ async function loadLastSelectedTeam() {
     if (lastTeamId && lastTeamName && lastPassword) {
         const teamExists = teamsList.some(team => team.id == lastTeamId);
         if (teamExists) {
-            await selectTeamWithPassword(lastTeamId, lastPassword);
+            const ok = await selectTeamWithPassword(lastTeamId, lastPassword);
+            if (!ok) {
+                localStorage.removeItem('lastSelectedTeamId');
+                localStorage.removeItem('lastSelectedTeamName');
+                localStorage.removeItem(`team_${lastTeamId}_password`);
+            }
         }
     }
 }
@@ -483,9 +506,7 @@ function updateLeaderboard() {
     const tbody = document.getElementById('leaderboardBody');
     if (!tbody) return;
 
-    // Используем teamsList для отображения всех команд
     const data = teamsList.map(team => {
-        // Берем прогресс команды, если он загружен, иначе пустой
         const p = teamProgress[team.id] || { completedStages: [], totalBananas: 0 };
         let stage = 'Подготовительный';
         const count = p.completedStages?.length || 0;
@@ -517,25 +538,75 @@ function updateLeaderboard() {
 }
 
 // =====================================================
-// ДОБАВЛЕНИЕ КОМАНДЫ (ИСПРАВЛЕНО - links как строка)
+// ДОБАВЛЕНИЕ КОМАНДЫ (POST)
 // =====================================================
 async function addTeamToSheets(teamData) {
     try {
-        const params = new URLSearchParams({
-            action: 'addTeam',
-            name: teamData.name,
-            members: teamData.members,
-            password: teamData.password || '',
-            achievements: teamData.achievements || '',
-            links: teamData.links || ''  // Простая строка, не JSON
+        const response = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+                action: 'addTeam',
+                name: teamData.name,
+                members: teamData.members,
+                password: teamData.password || '',
+                achievements: teamData.achievements || '',
+                links: teamData.links || ''
+            })
         });
-
-        const response = await fetch(`${API_URL}?${params.toString()}`);
         const result = await response.json();
         return result;
     } catch (error) {
         console.error('Ошибка:', error);
         return { success: false, error: error.message };
+    }
+}
+
+// =====================================================
+// ОБНОВЛЕНИЕ КОМАНДЫ (POST)
+// =====================================================
+async function updateTeamInSheets(teamId, data) {
+    try {
+        const response = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+                action: 'updateTeam',
+                teamId: teamId,
+                name: data.name,
+                members: data.members,
+                password: data.password,
+                achievements: data.achievements,
+                links: data.links
+            })
+        });
+        return await response.json();
+    } catch (error) {
+        console.error('Ошибка обновления команды:', error);
+        return { success: false, error: error.message };
+    }
+}
+
+async function editTeamLinks(teamId) {
+    const team = teamsList.find(t => t.id == teamId);
+    if (!team) { alert('Команда не найдена'); return; }
+
+    const newLinks = prompt('Введите ссылку на сайт/портфолио команды (оставьте пустым, чтобы удалить):', team.links || '');
+    if (newLinks === null) return;
+
+    const result = await updateTeamInSheets(teamId, {
+        name: team.name,
+        members: team.members,
+        password: '',
+        achievements: team.achievements,
+        links: newLinks.trim()
+    });
+
+    if (result.success) {
+        alert('✅ Ссылка обновлена!');
+        await loadTeamsFromSheets();
+    } else {
+        alert('❌ Ошибка: ' + (result.error || 'Неизвестная ошибка'));
     }
 }
 
@@ -600,12 +671,14 @@ function logoutFromTeam() {
         currentTeamName = null;
         localStorage.removeItem('lastSelectedTeamId');
         localStorage.removeItem('lastSelectedTeamName');
+
+        const keysToRemove = [];
         for (let i = 0; i < localStorage.length; i++) {
             const key = localStorage.key(i);
-            if (key && key.startsWith('team_')) {
-                localStorage.removeItem(key);
-            }
+            if (key && key.startsWith('team_')) keysToRemove.push(key);
         }
+        keysToRemove.forEach(k => localStorage.removeItem(k));
+
         renderTeams();
         updateMapStatus();
         switchPage('page-teams');
@@ -638,8 +711,8 @@ function switchPage(pageId) {
         updateMapStatus();
     }
     if (pageId === 'page-game' && !currentTeamId) {
-        alert('Сначала выбери команду!');
         switchPage('page-teams');
+        alert('Сначала выбери команду!');
     }
 }
 
@@ -647,7 +720,6 @@ function switchPage(pageId) {
 // ИНИЦИАЛИЗАЦИЯ
 // =====================================================
 document.addEventListener('DOMContentLoaded', () => {
-    // ВНУТРЕННИЕ ССЫЛКИ (с data-page)
     document.querySelectorAll('.nav-link[data-page]').forEach(link => {
         link.addEventListener('click', (e) => {
             e.preventDefault();
@@ -656,14 +728,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // ВНЕШНИЕ ССЫЛКИ (на этапы) - НЕ БЛОКИРУЕМ
     document.querySelectorAll('.nav-link.external').forEach(link => {
         link.addEventListener('click', (e) => {
-            // Ничего не делаем, ссылка работает сама
             console.log('Переход на этап:', link.getAttribute('href'));
         });
     });
-
 
     document.getElementById('completeStageBtn')?.addEventListener('click', completeStage);
     document.getElementById('addTeamBtn')?.addEventListener('click', openAddModal);
