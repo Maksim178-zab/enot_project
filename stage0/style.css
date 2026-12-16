@@ -1,13 +1,46 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+    --bg: #f6f7fb;
+    --bg-alt: #eef1f7;
+    --panel: rgba(255,255,255,0.82);
+    --border: rgba(20, 30, 50, 0.08);
+    --text: #1a2233;
+    --muted: #6b7488;
+    --accent: #ff7a1a;
+    --accent-dark: #c45a12;
+    --accent-soft: #ffe8d4;
+    --blue: #2f6bff;
+    --green: #22c55e;
+    --radius: 24px;
+    --shadow: 0 18px 50px rgba(20, 30, 50, 0.12);
+    --shadow-soft: 0 8px 24px rgba(20, 30, 50, 0.08);
 }
+
+html { scroll-behavior: smooth; }
 
 body {
     font-family: 'Inter', sans-serif;
-    background: linear-gradient(135deg, #f5f0eb 0%, #e8dfd6 100%);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
     min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* ФОНОВЫЙ MESH-ГРАДИЕНТ */
+.bg-mesh {
+    position: fixed; inset: 0; z-index: -1;
+    background:
+        radial-gradient(900px 600px at 10% -10%, rgba(255,122,26,0.16), transparent 60%),
+        radial-gradient(800px 600px at 100% 0%, rgba(47,107,255,0.12), transparent 60%),
+        radial-gradient(700px 500px at 50% 110%, rgba(34,197,94,0.1), transparent 60%),
+        linear-gradient(180deg, #f6f7fb 0%, #eef1f7 100%);
+    animation: meshShift 20s ease-in-out infinite alternate;
+}
+@keyframes meshShift {
+    0%   { background-position: 0% 0%, 100% 0%, 50% 100%, 0% 0%; }
+    100% { background-position: 6% 4%, 94% 6%, 46% 94%, 0% 0%; }
 }
 
 .page-container {
@@ -16,7 +49,7 @@ body {
     padding: 32px 40px;
 }
 
-/* ===== ШАПКА ===== */
+/* ШАПКА */
 .page-header {
     display: flex;
     justify-content: space-between;
@@ -25,32 +58,34 @@ body {
     flex-wrap: wrap;
     gap: 16px;
 }
-
 .back-link {
-    background: rgba(255,255,255,0.8);
+    background: rgba(255,255,255,0.82);
+    border: 1px solid var(--border);
     padding: 10px 20px;
     border-radius: 40px;
     text-decoration: none;
-    color: #2c241e;
-    font-weight: 500;
-    transition: 0.2s;
+    color: var(--text);
+    font-weight: 600;
+    font-size: 0.9rem;
+    box-shadow: var(--shadow-soft);
+    transition: transform 0.25s, background 0.25s, border-color 0.25s;
 }
-
 .back-link:hover {
-    background: white;
+    background: #fff;
     transform: translateX(-5px);
+    border-color: rgba(255,122,26,0.35);
 }
-
 .stage-badge {
-    background: #e67e3a;
-    color: white;
+    background: linear-gradient(135deg, var(--accent), #ffb347);
+    color: #fff;
     padding: 8px 20px;
     border-radius: 40px;
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: 1px;
+    box-shadow: 0 10px 28px rgba(255,122,26,0.35);
 }
 
-/* ===== ОСНОВНОЙ КОНТЕНТ ===== */
+/* ОСНОВНОЙ КОНТЕНТ */
 .content-wrapper {
     display: flex;
     gap: 32px;
@@ -61,186 +96,208 @@ body {
 .info-panel {
     flex: 1;
     min-width: 320px;
+    animation: rise 0.8s cubic-bezier(0.22,1,0.36,1);
+}
+@keyframes rise {
+    from { opacity: 0; transform: translateY(26px); }
+    to   { opacity: 1; transform: translateY(0); }
 }
 
 .stage-icon {
     font-size: 4rem;
     margin-bottom: 16px;
+    display: inline-block;
+    animation: popIn 0.8s cubic-bezier(0.34,1.2,0.64,1);
+}
+@keyframes popIn {
+    from { opacity: 0; transform: scale(0.4) rotate(-20deg); }
+    to   { opacity: 1; transform: scale(1) rotate(0); }
 }
 
 .info-panel h1 {
-    font-size: 2.2rem;
+    font-size: 2.4rem;
     margin-bottom: 8px;
-    color: #2c241e;
+    font-weight: 900;
+    letter-spacing: -0.5px;
 }
-
 .stage-subtitle {
-    color: #7e5a42;
+    color: var(--muted);
     margin-bottom: 32px;
     font-size: 1rem;
 }
 
-/* Карточки */
+/* Стекло */
+.glass {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(18px);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+
 .tasks-card, .skills-card, .action-panel > div {
-    background: white;
-    border-radius: 28px;
     padding: 24px;
     margin-bottom: 24px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-    border: 1px solid #f0dfcf;
+    transition: transform 0.35s cubic-bezier(0.22,1,0.36,1), box-shadow 0.35s, border-color 0.3s;
+}
+.tasks-card:hover, .skills-card:hover, .action-panel > div:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 22px 54px rgba(20,30,50,0.14);
+    border-color: rgba(255,122,26,0.3);
 }
 
 .tasks-card h3, .skills-card h3, .result-card h3, .tips-card h3 {
     margin-bottom: 16px;
-    color: #e67e3a;
-    font-size: 1rem;
+    color: var(--accent-dark);
+    font-size: 0.95rem;
     letter-spacing: 1px;
+    font-weight: 800;
 }
 
-.task-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
+.task-list { display: flex; flex-direction: column; gap: 12px; }
 .task-item {
     display: flex;
     align-items: center;
     gap: 12px;
     font-size: 0.95rem;
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.65);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    transition: transform 0.25s, border-color 0.25s, background 0.25s;
+    animation: rise 0.5s cubic-bezier(0.22,1,0.36,1) backwards;
 }
-
+.task-item:nth-child(1) { animation-delay: 0.05s; }
+.task-item:nth-child(2) { animation-delay: 0.1s; }
+.task-item:nth-child(3) { animation-delay: 0.15s; }
+.task-item:nth-child(4) { animation-delay: 0.2s; }
+.task-item:nth-child(5) { animation-delay: 0.25s; }
+.task-item:nth-child(6) { animation-delay: 0.3s; }
+.task-item:hover {
+    background: #fff;
+    border-color: rgba(255,122,26,0.35);
+    transform: translateX(6px);
+}
 .task-check {
-    color: #e67e3a;
+    color: var(--accent);
     font-size: 1.2rem;
+    font-weight: 700;
 }
 
-.skills-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
+.skills-list { display: flex; flex-wrap: wrap; gap: 10px; }
 .skill-item {
-    background: #f8efe7;
+    background: linear-gradient(135deg, rgba(255,122,26,0.12), rgba(255,179,71,0.08));
+    border: 1px solid rgba(255,122,26,0.3);
     padding: 8px 16px;
     border-radius: 30px;
     font-size: 0.85rem;
-    color: #5a3e2a;
+    color: var(--accent-dark);
+    font-weight: 600;
+    transition: transform 0.25s, box-shadow 0.25s;
+}
+.skill-item:hover {
+    transform: translateY(-3px) scale(1.04);
+    box-shadow: 0 10px 24px rgba(255,122,26,0.2);
 }
 
 /* Правая колонка */
 .action-panel {
     flex: 1;
     min-width: 360px;
+    animation: rise 0.8s 0.15s cubic-bezier(0.22,1,0.36,1) backwards;
 }
 
 .trainer-card {
     text-align: center;
-    background: linear-gradient(135deg, #fff6ef, #ffe8d8);
-    border: 2px solid #e67e3a;
+    background: linear-gradient(135deg, rgba(255,122,26,0.14), rgba(255,179,71,0.08));
+    border: 2px solid rgba(255,122,26,0.4);
 }
-
 .trainer-icon {
     font-size: 3rem;
     margin-bottom: 12px;
+    display: inline-block;
+    transition: transform 0.35s cubic-bezier(0.22,1,0.36,1);
 }
+.trainer-card:hover .trainer-icon { transform: scale(1.15) rotate(-8deg); }
 
-.trainer-card h2 {
-    font-size: 1.5rem;
-    margin-bottom: 12px;
-    color: #2c241e;
-}
-
-.trainer-card p {
-    color: #7e5a42;
-    margin-bottom: 16px;
-}
+.trainer-card h2 { font-size: 1.5rem; margin-bottom: 12px; font-weight: 800; }
+.trainer-card p { color: var(--muted); margin-bottom: 16px; }
 
 .trainer-info {
-    display: flex;
-    justify-content: center;
-    gap: 16px;
-    margin-bottom: 24px;
-    flex-wrap: wrap;
+    display: flex; justify-content: center; gap: 14px;
+    margin-bottom: 24px; flex-wrap: wrap;
 }
-
 .info-tag {
-    background: white;
+    background: rgba(255,255,255,0.85);
+    border: 1px solid var(--border);
     padding: 6px 14px;
     border-radius: 30px;
     font-size: 0.8rem;
-    font-weight: 500;
-    color: #e67e3a;
+    font-weight: 600;
+    color: var(--accent-dark);
+    transition: transform 0.25s;
 }
+.info-tag:hover { transform: translateY(-3px); }
 
 .btn-trainer {
     display: inline-block;
-    background: #e67e3a;
-    color: white;
+    background: linear-gradient(135deg, var(--accent), #ffb347);
+    color: #fff;
     text-decoration: none;
-    padding: 14px 32px;
+    padding: 14px 34px;
     border-radius: 40px;
-    font-weight: 700;
+    font-weight: 800;
     font-size: 1rem;
-    transition: 0.2s;
+    transition: transform 0.25s, box-shadow 0.25s;
     margin-bottom: 16px;
+    box-shadow: 0 12px 32px rgba(255,122,26,0.35);
 }
-
 .btn-trainer:hover {
-    background: #c45f24;
-    transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(230,126,58,0.3);
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 18px 44px rgba(255,122,26,0.5);
 }
-
-.trainer-note {
-    font-size: 0.75rem;
-    color: #b0a090;
-}
+.trainer-note { font-size: 0.75rem; color: var(--muted); }
 
 .result-card ul, .tips-card ul {
     padding-left: 20px;
-    color: #5a3e2a;
+    color: #3a4358;
     line-height: 1.7;
 }
+.result-card li, .tips-card li { margin: 6px 0; }
 
 .btn-download {
-    background: #4a6f5e;
-    color: white;
+    background: linear-gradient(135deg, var(--green), #16a34a);
+    color: #fff;
     border: none;
-    padding: 10px 20px;
+    padding: 12px 22px;
     border-radius: 40px;
     cursor: pointer;
-    font-weight: 600;
+    font-weight: 800;
     margin-top: 16px;
     width: 100%;
-    transition: 0.2s;
+    font-size: 0.92rem;
+    box-shadow: 0 10px 28px rgba(34,197,94,0.3);
+    transition: transform 0.25s, box-shadow 0.25s;
 }
-
 .btn-download:hover {
-    background: #e67e3a;
+    transform: translateY(-3px);
+    box-shadow: 0 14px 38px rgba(34,197,94,0.45);
 }
 
 /* Футер */
 .page-footer {
     margin-top: 48px;
     padding-top: 24px;
-    border-top: 1px solid #e0d0c0;
+    border-top: 1px solid var(--border);
     text-align: center;
-    color: #8a7a6a;
-    font-size: 0.8rem;
+    color: var(--muted);
+    font-size: 0.82rem;
 }
 
 /* Адаптив */
 @media (max-width: 900px) {
-    .page-container {
-        padding: 20px;
-    }
-    .content-wrapper {
-        flex-direction: column;
-    }
-    .page-header {
-        flex-direction: column;
-        text-align: center;
-    }
+    .page-container { padding: 20px; }
+    .content-wrapper { flex-direction: column; }
+    .page-header { flex-direction: column; text-align: center; }
+    .info-panel h1 { font-size: 2rem; }
 }
