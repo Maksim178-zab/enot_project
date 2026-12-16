@@ -4,27 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Не грузи енота | Сетевой проект по информатике</title>
-    <link rel="stylesheet" href="pres_style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="pres_style.css?v=2">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&display=swap" rel="stylesheet">
 
-        <!-- Основной favicon -->
     <link rel="icon" type="image/png" href="../img/emblema.png">
-
-    <!-- Для Apple устройств -->
     <link rel="apple-touch-icon" href="../img/emblema.png">
-
-    <!-- Для современных браузеров -->
     <link rel="icon" type="image/svg+xml" href="../img/emblema.png">
-
 </head>
 <body>
 
-    <!-- Шапка / навигация -->
+    <!-- Фоновый mesh-градиент -->
+    <div class="bg-mesh"></div>
+
+    <!-- Шапка -->
     <header>
         <div class="container header-container">
             <div class="logo">
                 <span class="logo-icon">
-                    <img src="../img/emblema.png" alt="Эмблема проекта Не грузи енота" class="raccoon-emoji-img">
+                    <img src="../img/emblema.png" alt="Эмблема проекта Не грузи енота" class="logo-img">
                 </span>
                 <span class="logo-text">Не грузи енота</span>
             </div>
@@ -39,12 +36,12 @@
         </div>
     </header>
 
-    <!-- Герой (главный блок) -->
+    <!-- Герой -->
     <section class="hero">
-        <div class="container">
+        <div class="container hero-container">
             <div class="hero-content">
                 <div class="hero-badge">Сетевой учебный проект</div>
-                <h1>Не грузи енота</h1>
+                <h1>Не грузи <span class="accent">енота</span></h1>
                 <div class="hero-slogan">Сортировка данных — наша забота, а не енота!</div>
                 <p class="hero-desc">Освоим ручную и автоматизированную сортировку в базах данных. Научимся отличать «грязные» данные от чистых. Без хаоса и паники.</p>
                 <div class="hero-meta">
@@ -55,24 +52,26 @@
                 <a href="#teams" class="btn btn-primary">К участию →</a>
             </div>
 
-        <span class="logo-icon">
-                <img src="../img/emblema.png" alt="Эмблема проекта Не грузи енота" class="raccoon-emoji-img2">
-        </span>
-
+            <div class="hero-logo">
+                <div class="hero-logo-ring">
+                    <img src="../img/emblema.png" alt="Эмблема проекта Не грузи енота" class="raccoon-emoji-img2">
+                </div>
+                <div class="hero-glow"></div>
+            </div>
         </div>
     </section>
 
     <!-- О проекте -->
     <section id="about" class="section">
         <div class="container">
-            <h2 class="section-title">О проекте</h2>
+            <h2 class="section-title reveal">О проекте</h2>
             <div class="card-grid">
-                <div class="card">
+                <div class="card reveal">
                     <div class="card-icon">🎯</div>
                     <h3>Цель</h3>
                     <p>Освоить принципы ручной и автоматизированной сортировки данных в БД, научиться отличать «грязные» данные от чистых и применять инструменты СУБД без хаотичного ручного перебора.</p>
                 </div>
-                <div class="card">
+                <div class="card reveal">
                     <div class="card-icon">📦</div>
                     <h3>Результат (на команду)</h3>
                     <p><strong>«Инструкция по разгрузке енота»</strong> — комплект из двух материалов:</p>
@@ -81,7 +80,7 @@
                         <li>✓ Рабочий файл БД (MS Access) с демонстрацией алгоритма</li>
                     </ul>
                 </div>
-                <div class="card">
+                <div class="card reveal">
                     <div class="card-icon">🧠</div>
                     <h3>Предметная область</h3>
                     <p>Информатика (10 класс). Тема: «Хранение и обработка информации в базах данных».</p>
@@ -91,17 +90,17 @@
         </div>
     </section>
 
-    <!-- Вопросы, направляющие проект -->
+    <!-- Вопросы -->
     <section id="questions" class="section section-alt">
         <div class="container">
-            <h2 class="section-title">Вопросы, направляющие проект</h2>
+            <h2 class="section-title reveal">Вопросы, направляющие проект</h2>
             <div class="questions-block">
-                <div class="question-card fundamental">
+                <div class="question-card fundamental reveal">
                     <span class="q-tag">Основополагающий</span>
                     <p class="q-text">Как превратить хаотичный набор данных в упорядоченную и полезную информацию?</p>
                 </div>
                 <div class="question-grid">
-                    <div class="question-card problem">
+                    <div class="question-card problem reveal">
                         <span class="q-tag">Проблемные вопросы</span>
                         <ul>
                             <li>Почему нельзя доверять сортировку данных «еноту» (хаотично, вручную, без системы)?</li>
@@ -109,7 +108,7 @@
                             <li>Какие инструменты СУБД помогают автоматизировать сортировку и обработку данных?</li>
                         </ul>
                     </div>
-                    <div class="question-card study">
+                    <div class="question-card study reveal">
                         <span class="q-tag">Учебные вопросы</span>
                         <ul>
                             <li>Что такое БД и СУБД?</li>
@@ -124,14 +123,16 @@
         </div>
     </section>
 
-    <!-- План проведения -->
+    <!-- План -->
     <section id="plan" class="section">
         <div class="container">
-            <h2 class="section-title">План проведения проекта</h2>
+            <h2 class="section-title reveal">План проведения проекта</h2>
             <div class="timeline">
-                <div class="timeline-item">
-                    <div class="timeline-phase">Подготовительный этап</div>
-                    <div class="timeline-time">1 час</div>
+                <div class="timeline-item reveal">
+                    <div class="timeline-head">
+                        <div class="timeline-phase">Подготовительный этап</div>
+                        <div class="timeline-time">1 час</div>
+                    </div>
                     <ul>
                         <li>Регистрация команд, выбор названия</li>
                         <li>Знакомство с правилами, девизом, символикой</li>
@@ -139,9 +140,11 @@
                         <li>Распределение ролей в команде (аналитик, проектировщик БД, тестировщик, оформитель)</li>
                     </ul>
                 </div>
-                <div class="timeline-item">
-                    <div class="timeline-phase">Основной этап</div>
-                    <div class="timeline-time">4 часа</div>
+                <div class="timeline-item reveal">
+                    <div class="timeline-head">
+                        <div class="timeline-phase">Основной этап</div>
+                        <div class="timeline-time">4 часа</div>
+                    </div>
                     <ul>
                         <li>Проектирование таблицы, типы данных, ключевое поле</li>
                         <li>Создание таблицы в MS Access, ввод данных (в т.ч. «грязных»)</li>
@@ -150,18 +153,22 @@
                         <li>Разработка чек-листа / блок-схемы (5–7 шагов)</li>
                     </ul>
                 </div>
-                <div class="timeline-item">
-                    <div class="timeline-phase">Самостоятельная работа</div>
-                    <div class="timeline-time">2 часа</div>
+                <div class="timeline-item reveal">
+                    <div class="timeline-head">
+                        <div class="timeline-phase">Самостоятельная работа</div>
+                        <div class="timeline-time">2 часа</div>
+                    </div>
                     <ul>
                         <li>Сбор реальных данных, доработка БД</li>
                         <li>Подготовка презентации / видео-демонстрации</li>
                         <li>Финальная проверка сортировки</li>
                     </ul>
                 </div>
-                <div class="timeline-item">
-                    <div class="timeline-phase">Заключительный этап</div>
-                    <div class="timeline-time">1 час</div>
+                <div class="timeline-item reveal">
+                    <div class="timeline-head">
+                        <div class="timeline-phase">Заключительный этап</div>
+                        <div class="timeline-time">1 час</div>
+                    </div>
                     <ul>
                         <li>Взаимное рецензирование работ команд</li>
                         <li>Заполнение листа самооценки</li>
@@ -174,12 +181,12 @@
         </div>
     </section>
 
-    <!-- Формирование групп и роли -->
+    <!-- Командам -->
     <section id="teams" class="section section-alt">
         <div class="container">
-            <h2 class="section-title">Командам</h2>
+            <h2 class="section-title reveal">Командам</h2>
             <div class="two-columns">
-                <div>
+                <div class="reveal">
                     <h3>🎭 Роли в команде (3–4 человека)</h3>
                     <ul class="role-list">
                         <li><strong>Капитан</strong> — координация, финальная сдача</li>
@@ -189,15 +196,15 @@
                         <li><strong>Оформитель</strong> — чек-лист/блок-схема, презентация</li>
                     </ul>
                 </div>
-                <div>
+                <div class="reveal">
                     <h3>📦 Продукт проекта</h3>
                     <p><strong>«Инструкция по разгрузке енота»</strong> включает:</p>
-                    <ul>
+                    <ul class="product-list">
                         <li>Чек-лист или блок-схема (5–7 шагов по сортировке)</li>
                         <li>Рабочий файл MS Access (успеваемость, библиотека, товары и др.)</li>
                         <li>Краткая презентация (3–5 слайдов) для защиты</li>
                     </ul>
-                    <p style="margin-top: 1rem;"><strong>Правила:</strong> один участник — один ПК, задания по порядку, файлы с именем «Команда_Номер этапа», енот не грузится 😉</p>
+                    <p class="rules"><strong>Правила:</strong> один участник — один ПК, задания по порядку, файлы с именем «Команда_Номер этапа», енот не грузится 😉</p>
                 </div>
             </div>
         </div>
@@ -206,22 +213,25 @@
     <!-- Оценивание -->
     <section id="evaluation" class="section">
         <div class="container">
-            <h2 class="section-title">Планируемые результаты и оценивание</h2>
+            <h2 class="section-title reveal">Планируемые результаты и оценивание</h2>
             <div class="results-grid">
-                <div class="result-card">
-                    <h3>📌 Личностные</h3>
-                    <p>Владение навыками работы в команде и лидерства, взаимодействия по решению общих задач и принятию согласованных решений</p>
+                <div class="result-card reveal">
+                    <div class="result-icon">📌</div>
+                    <h3>Личностные</h3>
+                    <p>Владение навыками работы в команде и лидерства, взаимодействия по решению общих задач и принятию согласованных решений.</p>
                 </div>
-                <div class="result-card">
-                    <h3>🔗 Метапредметные</h3>
+                <div class="result-card reveal">
+                    <div class="result-icon">🔗</div>
+                    <h3>Метапредметные</h3>
                     <p>Владение навыками самоопределения и саморазвития, рефлексии, жизненного целеполагания и долгосрочного планирования.</p>
                 </div>
-                <div class="result-card">
-                    <h3>💻 Предметные</h3>
+                <div class="result-card reveal">
+                    <div class="result-icon">💻</div>
+                    <h3>Предметные</h3>
                     <p>Владение основными сведениями о базах данных, их структуре, средствах создания и работы с ними; умение использовать табличные (реляционные) базы данных.</p>
                 </div>
             </div>
-            <div class="criteria">
+            <div class="criteria reveal">
                 <h3>Критерии оценки работы команды</h3>
                 <ul>
                     <li>✅ Структура БД (типы полей, ключ) — до 3 баллов</li>
@@ -229,17 +239,17 @@
                     <li>✅ Чек-лист/блок-схема (5–7 шагов, понятность) — до 3 баллов</li>
                     <li>✅ Презентация и защита — до 2 баллов</li>
                 </ul>
-                <p><em>Инструменты: самооценка, взаимооценка «команда — команде», оценка учителя.</em></p>
+                <p class="criteria-note"><em>Инструменты: самооценка, взаимооценка «команда — команде», оценка учителя.</em></p>
             </div>
         </div>
     </section>
 
-    <!-- Ресурсы и ИТ-средства -->
+    <!-- Ресурсы -->
     <section id="resources" class="section section-alt">
         <div class="container">
-            <h2 class="section-title">Материалы и ресурсы</h2>
+            <h2 class="section-title reveal">Материалы и ресурсы</h2>
             <div class="resources-block">
-                <div>
+                <div class="reveal">
                     <h3>🖥 Программное обеспечение</h3>
                     <ul>
                         <li><a href="https://www.microsoft.com/en-us/microsoft-365/access" target="_blank" rel="noopener noreferrer">MS Access (официальный сайт)</a></li>
@@ -247,7 +257,7 @@
                         <li><a href="#" target="_blank" rel="noopener noreferrer">PowerPoint</a> / <a href="#" target="_blank" rel="noopener noreferrer">Google Презентации</a></li>
                     </ul>
                 </div>
-                <div>
+                <div class="reveal">
                     <h3>📚 Информационные источники</h3>
                     <ul>
                         <li><a href="https://support.microsoft.com/ru-ru/access/sort-records-in-custom-order" target="_blank" rel="noopener noreferrer">Microsoft Support: сортировка в Access</a></li>
@@ -275,5 +285,31 @@
             </div>
         </div>
     </footer>
+
+    <script>
+        // Плавное появление блоков при скролле
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Плавный скролл по якорям (дублирует CSS, но надёжнее в Safari)
+        document.querySelectorAll('nav a[href^="#"]').forEach(link => {
+            link.addEventListener('click', (e) => {
+                const id = link.getAttribute('href');
+                const target = document.querySelector(id);
+                if (target) {
+                    e.preventDefault();
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
 </body>
 </html>
