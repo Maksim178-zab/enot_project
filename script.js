@@ -139,8 +139,10 @@ function renderTeams() {
     container.innerHTML = '';
     teamsList.forEach(team => {
         const progress = teamProgress[team.id] || { completedStages: [], totalBananas: 0 };
+        const isMine = currentTeamId == team.id; // <-- вошёл в эту команду?
+
         const card = document.createElement('div');
-        card.className = `team-card-full ${currentTeamId == team.id ? 'selected' : ''}`;
+        card.className = `team-card-full ${isMine ? 'selected' : ''}`;
         card.onclick = () => {
             openTeamSelectModal(team.id);
         };
@@ -150,17 +152,21 @@ function renderTeams() {
             linkHtml = `
                 <div class="team-link" onclick="event.stopPropagation()">
                     🔗 <a href="${escapeHtml(team.links)}" target="_blank" rel="noopener noreferrer">Сайт проекта</a>
-                    <button class="btn-edit-link" onclick="event.stopPropagation(); editTeamLinks(${team.id})" title="Изменить ссылку">✏️</button>
+                    ${isMine ? `<button class="btn-edit-link" onclick="event.stopPropagation(); openTeamEditModal(${team.id})" title="Редактировать команду">✏️</button>` : ''}
                 </div>
             `;
         } else {
             linkHtml = `
                 <div class="team-link" style="color: #888;" onclick="event.stopPropagation()">
                     🔗 Ссылка пока не добавлена
-                    <button class="btn-edit-link" onclick="event.stopPropagation(); editTeamLinks(${team.id})" title="Добавить ссылку">✏️</button>
+                    ${isMine ? `<button class="btn-edit-link" onclick="event.stopPropagation(); openTeamEditModal(${team.id})" title="Редактировать команду">✏️</button>` : ''}
                 </div>
             `;
         }
+
+        const editBtnHtml = isMine
+            ? `<button class="btn-edit-team" onclick="event.stopPropagation(); openTeamEditModal(${team.id})">✏️ Редактировать</button>`
+            : '';
 
         card.innerHTML = `
             <div class="team-header">
@@ -170,7 +176,10 @@ function renderTeams() {
             <div class="team-members">👤 Участники: ${escapeHtml(team.members || 'Не указаны')}</div>
             ${linkHtml}
             ${team.achievements ? `<div class="team-achievement">🏆 ${escapeHtml(team.achievements)}</div>` : ''}
-            <div class="team-hint" style="font-size: 0.8rem; color: #888; margin-top: 8px;">🔐 Нажми для входа</div>
+            ${editBtnHtml}
+            <div class="team-hint" style="font-size: 0.8rem; color: #888; margin-top: 8px;">
+                ${isMine ? '✅ Это твоя команда' : '🔐 Нажми для входа'}
+            </div>
         `;
         container.appendChild(card);
     });
@@ -587,24 +596,81 @@ async function updateTeamInSheets(teamId, data) {
     }
 }
 
-async function editTeamLinks(teamId) {
+// =====================================================
+// РЕДАКТИРОВАНИЕ КОМАНДЫ (только своей)
+// =====================================================
+function openTeamEditModal(teamId) {
+    if (currentTeamId != teamId) {
+        alert('❌ Редактировать команду может только её участник! Сначала войди в команду.');
+        return;
+    }
     const team = teamsList.find(t => t.id == teamId);
     if (!team) { alert('Команда не найдена'); return; }
 
-    const newLinks = prompt('Введите ссылку на сайт/портфолио команды (оставьте пустым, чтобы удалить):', team.links || '');
-    if (newLinks === null) return;
+    document.getElementById('editTeamName').value = team.name || '';
+    document.getElementById('editTeamMembers').value = team.members || '';
+    document.getElementById('editTeamLinks').value = team.links || '';
+    document.getElementById('editTeamAchievements').value = team.achievements || '';
+    document.getElementById('editTeamPassword').value = '';
+
+    document.getElementById('teamEditModal').style.display = 'flex';
+    document.getElementById('teamEditModal').dataset.teamId = teamId;
+}
+
+function closeTeamEditModal() {
+    document.getElementById('teamEditModal').style.display = 'none';
+}
+
+async function saveTeamEdit() {
+    const modal = document.getElementById('teamEditModal');
+    const teamId = modal.dataset.teamId;
+    if (!teamId) return;
+
+    if (currentTeamId != teamId) {
+        alert('❌ Нет доступа к редактированию этой команды.');
+        return;
+    }
+
+    const team = teamsList.find(t => t.id == teamId);
+    if (!team) { alert('Команда не найдена'); return; }
+
+    const name = document.getElementById('editTeamName').value.trim();
+    const members = document.getElementById('editTeamMembers').value.trim();
+    const links = document.getElementById('editTeamLinks').value.trim();
+    const achievements = document.getElementById('editTeamAchievements').value.trim();
+    const newPassword = document.getElementById('editTeamPassword').value.trim();
+
+    if (!name) {
+        alert('Название команды не может быть пустым!');
+        return;
+    }
 
     const result = await updateTeamInSheets(teamId, {
-        name: team.name,
-        members: team.members,
-        password: '',
-        achievements: team.achievements,
-        links: newLinks.trim()
+        name: name,
+        members: members,
+        password: newPassword, // пустой — не менять
+        achievements: achievements,
+        links: links
     });
 
     if (result.success) {
-        alert('✅ Ссылка обновлена!');
+        // Обновляем локальные данные
+        team.name = name;
+        team.members = members;
+        team.links = links;
+        team.achievements = achievements;
+        if (newPassword) {
+            team.password = normalizePassword(newPassword);
+            localStorage.setItem(`team_${teamId}_password`, team.password);
+        }
+        currentTeamName = name;
+        localStorage.setItem('lastSelectedTeamName', name);
+
+        closeTeamEditModal();
+        alert('✅ Данные команды обновлены!');
         await loadTeamsFromSheets();
+        renderTeams();
+        updateLeaderboard();
     } else {
         alert('❌ Ошибка: ' + (result.error || 'Неизвестная ошибка'));
     }
@@ -742,6 +808,20 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelector('.btn-start')?.addEventListener('click', (e) => {
         e.preventDefault();
         switchPage('page-teams');
+    });
+
+        // Модальное окно редактирования команды
+    const editModal = document.getElementById('teamEditModal');
+    const editClose = document.getElementById('teamEditClose');
+    const saveEditBtn = document.getElementById('saveTeamEditBtn');
+    const cancelEditBtn = document.getElementById('cancelTeamEditBtn');
+
+    if (editClose) editClose.onclick = closeTeamEditModal;
+    if (cancelEditBtn) cancelEditBtn.onclick = closeTeamEditModal;
+    if (saveEditBtn) saveEditBtn.onclick = saveTeamEdit;
+
+    window.addEventListener('click', (e) => {
+        if (e.target === editModal) closeTeamEditModal();
     });
 
     const modal = document.getElementById('teamSelectModal');

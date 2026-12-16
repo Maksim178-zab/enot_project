@@ -788,3 +788,19 @@ h1 .accent {
     font-size: 0.7rem;
     opacity: 0.6;
 }
+
+.btn-edit-team {
+    background: #4a6f5e;
+    color: white;
+    border: none;
+    padding: 6px 16px;
+    border-radius: 40px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.85rem;
+    margin-top: 10px;
+    transition: 0.2s;
+}
+.btn-edit-team:hover {
+    background: #e67e3a;
+}

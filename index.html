@@ -208,6 +208,43 @@
         </div>
     </div>
 
+    <!-- Модальное окно редактирования команды (только для своей команды) -->
+    <div id="teamEditModal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="teamEditClose">&times;</span>
+            <h3>✏️ Редактировать команду</h3>
+            <p style="margin-bottom: 16px; color: #7e5a42;">Изменения может вносить только участник этой команды.</p>
+
+            <div class="form-group">
+                <label>🏷️ Название команды:</label>
+                <input type="text" id="editTeamName" class="team-password-input" placeholder="Название">
+            </div>
+
+            <div class="form-group">
+                <label>👤 Участники:</label>
+                <input type="text" id="editTeamMembers" class="team-password-input" placeholder="Через запятую">
+            </div>
+
+            <div class="form-group">
+                <label>🔗 Ссылка на сайт/портфолио:</label>
+                <input type="url" id="editTeamLinks" class="team-password-input" placeholder="https://...">
+            </div>
+
+            <div class="form-group">
+                <label>🏆 Достижения:</label>
+                <input type="text" id="editTeamAchievements" class="team-password-input" placeholder="Например: 1 место в конкурсе">
+            </div>
+
+            <div class="form-group">
+                <label>🔐 Новый пароль (оставьте пустым, чтобы не менять):</label>
+                <input type="password" id="editTeamPassword" class="team-password-input" placeholder="Новый пароль">
+            </div>
+
+            <button id="saveTeamEditBtn" class="btn-save">💾 Сохранить изменения</button>
+            <button id="cancelTeamEditBtn" class="btn-save" style="background:#aaa; margin-top:10px;">Отмена</button>
+        </div>
+    </div>
+
     <script src="script.js"></script>
 </body>
 </html>
