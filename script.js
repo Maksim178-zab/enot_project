@@ -380,6 +380,20 @@ function updateMapStatus() {
             }
         }
     }
+
+    const fill = document.getElementById('mapLineFill');
+    if (fill) {
+        const done = progress.completedStages.length;
+        fill.style.width = `${(done / stageOrder.length) * 100}%`;
+    }
+
+    // Подсветка нод
+    document.querySelectorAll('.map-node').forEach(node => {
+        const sid = node.dataset.stage;
+        node.classList.remove('completed', 'active');
+        if (completedSet.has(sid)) node.classList.add('completed');
+        else if (sid === stageOrder.find(id => !completedSet.has(id))) node.classList.add('active');
+    });
 }
 
 function updateActiveStageDisplay() {
@@ -515,6 +529,8 @@ function updateLeaderboard() {
     const tbody = document.getElementById('leaderboardBody');
     if (!tbody) return;
 
+    const podium = document.getElementById('podium');
+
     const data = teamsList.map(team => {
         const p = teamProgress[team.id] || { completedStages: [], totalBananas: 0 };
         let stage = 'Подготовительный';
@@ -532,6 +548,27 @@ function updateLeaderboard() {
     });
 
     data.sort((a, b) => b.bananas - a.bananas);
+
+    if (podium) {
+        podium.innerHTML = '';
+        const top3 = data.slice(0, 3);
+        const order = [1, 0, 2]; // 2-е, 1-е, 3-е места
+        order.forEach(i => {
+            const t = top3[i];
+            if (!t) return;
+            const cls = i === 0 ? 'first' : i === 1 ? 'second' : 'third';
+            const rank = i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉';
+            podium.innerHTML += `
+                <div class="podium-card ${cls}">
+                    <div class="podium-rank">${rank}</div>
+                    <div class="podium-name">${escapeHtml(t.name)}</div>
+                    <div class="podium-members">${escapeHtml(t.members || '—')}</div>
+                    <div class="podium-bananas">🍌 ${t.bananas}</div>
+                </div>
+            `;
+        });
+    }
+
     tbody.innerHTML = '';
     data.forEach((team, idx) => {
         const medal = idx === 0 ? '🥇 ' : idx === 1 ? '🥈 ' : idx === 2 ? '🥉 ' : '';
