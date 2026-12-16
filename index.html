@@ -4,18 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Не грузи енота | Data Quest</title>
-    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="stylesheet" href="style.css?v=4">
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&display=swap" rel="stylesheet">
     <link rel="icon" type="image/png" href="img/emblema.png">
     <link rel="apple-touch-icon" href="img/emblema.png">
 </head>
 <body>
 
-    <div class="bg-orbs">
-        <div class="orb orb-1"></div>
-        <div class="orb orb-2"></div>
-        <div class="orb orb-3"></div>
-    </div>
+    <!-- ФОНОВОЕ ФОТО + ОВЕРЛЕЙ -->
+    <div class="bg-photo"></div>
+    <div class="bg-overlay"></div>
 
     <div class="app-wrapper">
         <aside class="sidebar">
@@ -146,8 +144,8 @@
                 <div class="page-head">
                     <h2>👥 Команды проекта</h2>
                     <div class="admin-bar">
-                        <button id="addTeamBtn" class="btn-neon">➕ Добавить</button>
-                        <button id="selectTeamModeBtn" class="btn-neon alt">🎮 Играть</button>
+                        <button id="addTeamBtn" class="btn-primary">➕ Добавить</button>
+                        <button id="selectTeamModeBtn" class="btn-primary alt">🎮 Играть</button>
                         <button id="refreshTeamsBtn" class="btn-ghost">🔄 Обновить</button>
                     </div>
                 </div>
@@ -242,10 +240,10 @@
             <div class="form-group"><label>🔐 Новый пароль (пусто — не менять)</label><input type="password" id="editTeamPassword" class="team-password-input"></div>
 
             <button id="saveTeamEditBtn" class="btn-save">💾 Сохранить</button>
-            <button id="cancelTeamEditBtn" class="btn-save" style="background:#555; margin-top:10px;">Отмена</button>
+            <button id="cancelTeamEditBtn" class="btn-save" style="background:#9aa3b2; margin-top:10px;">Отмена</button>
         </div>
     </div>
 
-    <script src="script.js?v=3"></script>
+    <script src="script.js?v=4"></script>
 </body>
 </html>
