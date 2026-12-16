@@ -90,7 +90,7 @@ async function loadTeamsFromSheets() {
                     name: team.name || '',
                     members: team.members || '',
                     achievements: team.achievements || '',
-                    password: team.password || '',
+                    password: String(team.password ?? '').trim().replace(/^["'«»]+|["'«»]+$/g, ''),
                     links: links,
                     status: team.status || 'active'
                 };
@@ -278,7 +278,17 @@ async function selectTeamWithPassword(teamId, password) {
         return false;
     }
 
-    if (team.password && team.password !== password) {
+    // Нормализуем оба значения
+    let stored = String(team.password ?? '').trim();
+    let entered = String(password ?? '').trim();
+
+    // Убираем обрамляющие кавычки, если они есть
+    stored = stored.replace(/^["'«»]+|["'«»]+$/g, '').trim();
+    entered = entered.replace(/^["'«»]+|["'«»]+$/g, '').trim();
+
+    console.log('Проверка пароля:', { stored, entered, storedType: typeof team.password });
+
+    if (stored && stored !== entered) {
         alert('❌ Неверный пароль! Доступ к команде запрещён.');
         return false;
     }
@@ -287,10 +297,9 @@ async function selectTeamWithPassword(teamId, password) {
     currentTeamName = team.name;
     localStorage.setItem('lastSelectedTeamId', teamId);
     localStorage.setItem('lastSelectedTeamName', team.name);
-    localStorage.setItem(`team_${teamId}_password`, password);
+    localStorage.setItem(`team_${teamId}_password`, entered);
 
     await loadProgressFromSheets(teamId);
-
     renderTeams();
     updateLeaderboard();
     updateMapStatus();
@@ -302,7 +311,6 @@ async function selectTeamWithPassword(teamId, password) {
     }
 
     switchPage('page-game');
-
     return true;
 }
 
@@ -568,7 +576,7 @@ function openTeamSelectModal(preSelectedTeamId = null) {
 async function confirmTeamSelect() {
     const dropdown = document.getElementById('teamSelectDropdown');
     const selectedId = dropdown.value;
-    const password = document.getElementById('teamPassword').value;
+    const password = document.getElementById('teamPassword').value.trim();
 
     if (!selectedId) {
         alert('Выбери команду!');
